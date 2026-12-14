@@ -42,7 +42,7 @@ defmodule Phoenix.Transports.WebSocket do
         # when using Sec-WebSocket-Protocol for passing an auth token
         # the server must reply with one of the subprotocols in the request;
         # therefore we include "phoenix" as allowed subprotocol and include it on the client
-        ["phoenix" | Keyword.get(opts, :subprotocols, [])]
+        ["phoenix" | (opts[:subprotocols] || [])]
       else
         opts[:subprotocols]
       end
