@@ -111,7 +111,10 @@ defmodule Phoenix.Transports.LongPoll do
 
   defp safe_decode64!(base64) do
     if byte_size(base64) <= @max_base64_size do
-      Base.decode64!(base64)
+      case Base.decode64(base64) do
+        {:ok, decoded} -> decoded
+        :error -> raise Plug.BadRequestError
+      end
     else
       raise Plug.BadRequestError
     end
