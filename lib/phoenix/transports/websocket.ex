@@ -111,7 +111,7 @@ defmodule Phoenix.Transports.WebSocket do
 
         case request_subprotocols do
           {[@auth_token_prefix <> encoded_token], actual_subprotocols} ->
-            case Base.decode64(encoded_token, padding: false) do
+            case decode_auth_token(encoded_token) do
               {:ok, token} ->
                 conn
                 |> put_private(:phoenix_transport_auth_token, token)
@@ -128,6 +128,13 @@ defmodule Phoenix.Transports.WebSocket do
   end
 
   defp maybe_auth_token_from_header(conn, _), do: conn
+
+  defp decode_auth_token(encoded_token) do
+    case Base.url_decode64(encoded_token, padding: false) do
+      {:ok, _} = ok -> ok
+      :error -> Base.decode64(encoded_token, padding: false)
+    end
+  end
 
   defp set_actual_subprotocols(conn, []), do: delete_req_header(conn, "sec-websocket-protocol")
 
